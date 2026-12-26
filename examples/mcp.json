@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "redstone_ai": {
+      "command": "C:\\Programs\\Python312\\python.exe",
+      "args": ["C:\\MinecraftLabs\\RedstoneAI\\redstone_mcp.py"]
+    }
+  }
+}

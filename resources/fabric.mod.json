@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "redstoneai",
+  "name": "Redstone AI",
+  "version": "0.3.0-beta.1",
+  "environment": "client",
+  "mixins": [
+    "visual.mixins.json",
+    "redstoneai.mixins.json"
+  ],
+  "entrypoints": {
+    "client": [
+      "redstoneai.Lab"
+    ],
+    "preLaunch": [
+      "redstoneai.Boot"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.4.1",
+    "java": ">=25",
+    "fabric-api": ">=0.170.1"
+  },
+  "description": "An opt-in, isolated Creative lab for redstone experiments, construction and MCP-assisted inspection.",
+  "license": "MIT",
+  "icon": "icon.png",
+  "authors": [
+    "Redstone AI contributors"
+  ],
+  "contact": {
+    "sources": "https://github.com/noamjan2020/redstone-ai",
+    "issues": "https://github.com/noamjan2020/redstone-ai/issues"
+  }
+}

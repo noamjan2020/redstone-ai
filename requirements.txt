@@ -1,0 +1,2 @@
+fastjsonschema==2.22.2
+Pillow==13.0.0

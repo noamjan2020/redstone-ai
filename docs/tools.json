@@ -1,0 +1,4329 @@
+[
+  {
+    "name": "lab_open",
+    "description": "Connect to the running Redstone AI lab. The player launches the Fabric profile and chooses the mode.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "headless",
+            "visual"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "lab_close",
+    "description": "After player approval, save and shut down only the Redstone AI lab. Transient undo history and traces are lost.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
+    }
+  },
+  {
+    "name": "status",
+    "description": "Check lab, active world, game tick, test lock, debugging, operation and stop latch.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "freeze",
+    "description": "Freeze vanilla simulation. Players can still move.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "resume",
+    "description": "Resume real time in the isolated world.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "step",
+    "description": "Advance frozen simulation by exactly 1..200 game ticks. Multiple ticks run at up to 100 TPS. Breakpoints may interrupt.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "ticks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "ticks"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "stop",
+    "description": "Emergency stop. Cancel stepping and latch against further work until manual reset.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "reload",
+    "description": "Save and reopen the isolated world. Drops transient undo and recording. Waits for a new integrated server.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "progress",
+    "description": "Show a new objective and operation in the dashboard.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "progress": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "objective"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "trace_start",
+    "description": "Start bounded block, neighbor, scheduled tick and piston logging in a box. Optional probes sample each game tick. New session clears the previous one.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "maxItems": 64
+        },
+        "minPulse": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "maxTicks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12000
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "trace_read",
+    "description": "Read ordered observations and separately marked timing hypotheses. Default is most recent page. Pass after sequence number for forward paging.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "after": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "trace_stop",
+    "description": "Stop recording, retaining the current timeline.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "breakpoint",
+    "description": "Replace the active trace breakpoint. Match state changes or sampled outgoing power changes at a probe. With no pos, clear it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pos": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "kind": {
+          "enum": [
+            "state",
+            "power"
+          ],
+          "type": "string"
+        },
+        "equals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 15
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "scan",
+    "description": "Read an inclusive 3D box of up to 32768 cells, including air and hidden wiring. Decode runs [length,paletteIndex] with X fastest, then Z then Y. Optional signals are [zeroBasedFlatIndex,positiveOwnSignal] at the same tick.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "signals": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ]
+    }
+  },
+  {
+    "name": "signal_paths",
+    "description": "Trace candidate downstream paths from one position. observed lists live block states. inferredEdges reference node indices and never establish causal proof.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pos": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "maxDepth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "pos"
+      ]
+    }
+  },
+  {
+    "name": "inspect",
+    "description": "Inspect one block's full state, six faces and strengths, scheduled updates, inventory, comparator output, moving piston data and inferred piston obstruction or dependencies.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pos": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "pos"
+      ]
+    }
+  },
+  {
+    "name": "sample",
+    "description": "Read 1..512 positions in order at one game tick. Each value has state, power (own signal) and bestNeighborSignal (incoming).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "positions": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+          },
+          "minItems": 1,
+          "maxItems": 512
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "positions"
+      ]
+    }
+  },
+  {
+    "name": "materials",
+    "description": "Count non-air blocks and estimate placement items with dimensions for an inclusive box of up to 32768 cells.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ]
+    }
+  },
+  {
+    "name": "build",
+    "description": "Set 1..8192 unique positions inside a 32768-cell bounding box. Supply full block states to configure orientation and settings or minecraft:air to remove. Use mode=architecture for shape reconciliation and automatic paired halves. Optional bounds constrain both explicit and synthesized positions. Inspect validation.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pos": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 3,
+                "maxItems": 3,
+                "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+              },
+              "state": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "description": "Vanilla block state, e.g. minecraft:repeater[delay=2,facing=west]. No NBT."
+              }
+            },
+            "required": [
+              "pos",
+              "state"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 8192
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "vanilla",
+            "architecture"
+          ]
+        },
+        "bounds": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+            },
+            "max": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+            }
+          },
+          "required": [
+            "min",
+            "max"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "blocks"
+      ]
+    }
+  },
+  {
+    "name": "verify_blocks",
+    "description": "Compare up to 8192 positions with their final block and specified properties. Use exact=true to also compare all default properties. Recheck after stepping ticks.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pos": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 3,
+                "maxItems": 3,
+                "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+              },
+              "state": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "description": "Vanilla block state, e.g. minecraft:repeater[delay=2,facing=west]. No NBT."
+              }
+            },
+            "required": [
+              "pos",
+              "state"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 8192
+        },
+        "exact": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "blocks"
+      ]
+    }
+  },
+  {
+    "name": "transform_states",
+    "description": "Use vanilla geometry and handedness corrections to mirror, then rotate a list of states clockwise. Returns the transformed states in input order.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "states": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "description": "Vanilla block state, e.g. minecraft:repeater[delay=2,facing=west]. No NBT."
+          },
+          "minItems": 1,
+          "maxItems": 8192
+        },
+        "rotation": {
+          "type": "integer",
+          "enum": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "mirror": {
+          "type": "string",
+          "enum": [
+            "none",
+            "x",
+            "z"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "states"
+      ]
+    }
+  },
+  {
+    "name": "set_sign",
+    "description": "Write up to four plain text lines on one side of a sign or hanging sign. Set a Minecraft dye color and optional glowing text. Inspect to read both sides.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pos": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "maxItems": 4
+        },
+        "side": {
+          "type": "string",
+          "enum": [
+            "front",
+            "back"
+          ]
+        },
+        "color": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 90,
+          "pattern": "^[a-z0-9_:-]+$"
+        },
+        "glow": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "pos",
+        "lines"
+      ]
+    }
+  },
+  {
+    "name": "set_banner",
+    "description": "Replace the patterns on a banner. Layers are ordered from bottom to top.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pos": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "patterns": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90,
+                "pattern": "^[a-z0-9_:-]+$"
+              },
+              "color": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90,
+                "pattern": "^[a-z0-9_:-]+$"
+              }
+            },
+            "required": [
+              "pattern",
+              "color"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "pos",
+        "patterns"
+      ]
+    }
+  },
+  {
+    "name": "decorate",
+    "description": "Place up to 64 managed paintings, item frames or posed armor stands. Use the air cell in front of the support and face away from it. Frame rotation uses eighth turns. Stand pose triples use degrees. Vanilla item IDs only.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "decorations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "required": [
+              "pos",
+              "kind"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "pos": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 3,
+                "maxItems": 3,
+                "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "painting",
+                  "item_frame",
+                  "glow_item_frame",
+                  "armor_stand"
+                ]
+              },
+              "facing": {
+                "type": "string",
+                "enum": [
+                  "east",
+                  "west",
+                  "north",
+                  "south",
+                  "up",
+                  "down"
+                ]
+              },
+              "item": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90,
+                "pattern": "^[a-z0-9_:-]+$"
+              },
+              "rotation": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7
+              },
+              "variant": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90,
+                "pattern": "^[a-z0-9_:-]+$"
+              },
+              "yaw": {
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "base": {
+                "type": "boolean"
+              },
+              "arms": {
+                "type": "boolean"
+              },
+              "pose": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "head": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": -360,
+                      "maximum": 360
+                    }
+                  },
+                  "body": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": -360,
+                      "maximum": 360
+                    }
+                  },
+                  "leftArm": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": -360,
+                      "maximum": 360
+                    }
+                  },
+                  "rightArm": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": -360,
+                      "maximum": 360
+                    }
+                  },
+                  "leftLeg": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": -360,
+                      "maximum": 360
+                    }
+                  },
+                  "rightLeg": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number",
+                      "minimum": -360,
+                      "maximum": 360
+                    }
+                  }
+                }
+              },
+              "equipment": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "head": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 90,
+                    "pattern": "^[a-z0-9_:-]+$"
+                  },
+                  "chest": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 90,
+                    "pattern": "^[a-z0-9_:-]+$"
+                  },
+                  "legs": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 90,
+                    "pattern": "^[a-z0-9_:-]+$"
+                  },
+                  "feet": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 90,
+                    "pattern": "^[a-z0-9_:-]+$"
+                  },
+                  "mainhand": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 90,
+                    "pattern": "^[a-z0-9_:-]+$"
+                  },
+                  "offhand": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 90,
+                    "pattern": "^[a-z0-9_:-]+$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "decorations"
+      ]
+    }
+  },
+  {
+    "name": "decorations",
+    "description": "Read only Redstone AI decorations anchored within this region, including poses and item rotations.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ]
+    }
+  },
+  {
+    "name": "clear_decorations",
+    "description": "Remove only Redstone AI decorations anchored within this region. Undo is available.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ]
+    }
+  },
+  {
+    "name": "fill",
+    "description": "Set an inclusive box of up to 8192 cells. Use minecraft:air to clear.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Vanilla block state, e.g. minecraft:repeater[delay=2,facing=west]. No NBT."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "vanilla",
+            "architecture"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max",
+        "state"
+      ]
+    }
+  },
+  {
+    "name": "copy",
+    "description": "Copy up to 8192 cells including air. Architecture mode also copies sign text, banner patterns and managed decorations. Inventories stay behind. Mirror the named axis then rotate clockwise. dest is the transformed minimum corner.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "dest": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "vanilla",
+            "architecture"
+          ]
+        },
+        "rotation": {
+          "type": "integer",
+          "enum": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "mirror": {
+          "type": "string",
+          "enum": [
+            "none",
+            "x",
+            "z"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max",
+        "dest"
+      ]
+    }
+  },
+  {
+    "name": "input",
+    "description": "Pull a lever (toggle by default or set on) or press a button (on=true). Vanilla controls button release. During testing only declared external inputs are allowed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pos": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "on": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "pos"
+      ]
+    }
+  },
+  {
+    "name": "inventory",
+    "description": "Set one container slot for a comparator test. count=0 clears the slot. Positive counts require a listed item and a valid stack size.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "pos": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "slot": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "item": {
+          "type": "string",
+          "enum": [
+            "stone",
+            "cobblestone",
+            "paper",
+            "redstone",
+            "stick",
+            "iron_ingot",
+            "dirt",
+            "diamond",
+            "gold_ingot",
+            "snowball",
+            "wooden_sword"
+          ]
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "pos",
+        "slot",
+        "count"
+      ]
+    }
+  },
+  {
+    "name": "checkpoint",
+    "description": "Save up to 32768 cells at their current coordinates, with block entities, scheduled ticks and queued block events. Use a margin around the entire circuit. Choose a fresh name to preserve prior work.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "overwrite": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max",
+        "name"
+      ]
+    }
+  },
+  {
+    "name": "checkpoints",
+    "description": "List persistent checkpoint names in this lab.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "required": []
+    }
+  },
+  {
+    "name": "restore",
+    "description": "Restore a named checkpoint to its original box. Does not rewind the world clock, unmanaged entities or mechanisms outside the box.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    }
+  },
+  {
+    "name": "compare",
+    "description": "Compare a checkpoint with its live box, including block entity changes, pending update changes and the first 512 changed coordinates.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    }
+  },
+  {
+    "name": "drop_checkpoint",
+    "description": "Discard one temporary checkpoint. Only tmp_ names are accepted.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^tmp_[A-Za-z0-9_-]{0,60}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    }
+  },
+  {
+    "name": "undo",
+    "description": "Restore the previous bounded edit area. Up to 12 entries in this session. Does not rewind distant effects, simulation time or player actions.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "required": []
+    }
+  },
+  {
+    "name": "redo",
+    "description": "Reapply an undone area if available. A new edit clears redo.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "required": []
+    }
+  },
+  {
+    "name": "export_structure",
+    "description": "Export up to 8192 cells to data/structures/<name>.nbt in vanilla structure format. States only. Use a checkpoint to preserve inventories and ticks.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "overwrite": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max",
+        "name"
+      ]
+    }
+  },
+  {
+    "name": "import_structure",
+    "description": "Read a local vanilla .nbt structure from data/structures, one palette and up to 8192 cells. Discards block entity data. Mirror before clockwise rotation. dest is the transformed minimum corner.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "dest": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3,
+          "description": "Absolute [x,y,z] in the lab. x,z=-48..47 and y=16..79."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "vanilla",
+            "architecture"
+          ]
+        },
+        "rotation": {
+          "type": "integer",
+          "enum": [
+            0,
+            90,
+            180,
+            270
+          ]
+        },
+        "mirror": {
+          "type": "string",
+          "enum": [
+            "none",
+            "x",
+            "z"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "dest"
+      ]
+    }
+  },
+  {
+    "name": "run_test",
+    "description": "Snapshot the selected box and test the circuit in Minecraft. Inputs precede samples at each tick 0..ticks. Check through is inclusive. Match block ID, exact state, string properties, power or bestNeighborSignal. Optional reload before each trial. Restores the box and leaves the game frozen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "scenario": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -48,
+                "maximum": 79
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "max": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -48,
+                "maximum": 79
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "ticks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1200
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tick": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1200
+                  },
+                  "pos": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": -48,
+                      "maximum": 79
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "on": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "tick",
+                  "pos"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0,
+              "maxItems": 512
+            },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tick": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1200
+                  },
+                  "through": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1200
+                  },
+                  "pos": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": -48,
+                      "maximum": 79
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "block": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "state": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  },
+                  "power": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 15
+                  },
+                  "bestNeighborSignal": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 15
+                  },
+                  "properties": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "maxProperties": 32,
+                    "additionalProperties": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  }
+                },
+                "required": [
+                  "tick",
+                  "pos"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 256
+            },
+            "integrity": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -48,
+                  "maximum": 79
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "minItems": 0,
+              "maxItems": 64
+            },
+            "repeats": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "reload": {
+              "type": "boolean"
+            },
+            "timeoutSeconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 300
+            }
+          },
+          "required": [
+            "min",
+            "max",
+            "ticks",
+            "checks"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "objective",
+        "scenario"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "replay_test",
+    "description": "Repeat a stored scenario on the current machine at its original coordinates. For regression after repairs. Leaves the game frozen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "optimize",
+    "description": "Benchmark the current circuit and independent candidate patches. Tune up to three repeater delays automatically. attempts includes baseline. apply=false keeps original. Only an all-pass winner may be applied. Leaves game frozen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "scenario": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -48,
+                "maximum": 79
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "max": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": -48,
+                "maximum": 79
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "ticks": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1200
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tick": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1200
+                  },
+                  "pos": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": -48,
+                      "maximum": 79
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "on": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "tick",
+                  "pos"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0,
+              "maxItems": 512
+            },
+            "checks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tick": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1200
+                  },
+                  "through": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1200
+                  },
+                  "pos": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": -48,
+                      "maximum": 79
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "block": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "state": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  },
+                  "power": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 15
+                  },
+                  "bestNeighborSignal": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 15
+                  },
+                  "properties": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "maxProperties": 32,
+                    "additionalProperties": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    }
+                  }
+                },
+                "required": [
+                  "tick",
+                  "pos"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 256
+            },
+            "integrity": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -48,
+                  "maximum": 79
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "minItems": 0,
+              "maxItems": 64
+            },
+            "repeats": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            },
+            "reload": {
+              "type": "boolean"
+            },
+            "timeoutSeconds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 300
+            }
+          },
+          "required": [
+            "min",
+            "max",
+            "ticks",
+            "checks"
+          ],
+          "additionalProperties": false
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "blocks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "pos": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": -48,
+                        "maximum": 79
+                      },
+                      "minItems": 3,
+                      "maxItems": 3
+                    },
+                    "state": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 512
+                    }
+                  },
+                  "required": [
+                    "pos",
+                    "state"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 8192
+              }
+            },
+            "required": [
+              "name",
+              "blocks"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 15
+        },
+        "tune": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -48,
+              "maximum": 79
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "minItems": 0,
+          "maxItems": 3
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "metric": {
+          "type": "string",
+          "enum": [
+            "blocks",
+            "volume",
+            "latency"
+          ]
+        },
+        "apply": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "objective",
+        "scenario"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "memory_search",
+    "description": "Search local test results and reusable components, newest first. Includes pending recoveries. Works offline.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "test",
+            "component"
+          ]
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "before": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "memory_get",
+    "description": "Read one local record. Large sections are paged. Trace rows are [trial,tick,probeIndex,sample] for the initial frame and later changes only. Works offline.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "section": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "scenario",
+            "blueprint",
+            "trace"
+          ]
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 512
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "remember_component",
+    "description": "Store a reusable, unverified block-state blueprint for a selected box. No inventory data or pending ticks.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "objective",
+        "min",
+        "max"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "reuse_design",
+    "description": "Copy a recorded blueprint into the lab at dest (default original min). Skips air unless replace=true. Max 8192 edits. Block states only. Run tests again after building.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "dest": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "replace": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "recover_experiment",
+    "description": "Restore the original checkpoint of an interrupted experiment. Uses the recovery token shown by memory_search. Overwrites its saved box and freezes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        }
+      },
+      "required": [
+        "token"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "camera",
+    "description": "Capture an actual lab framebuffer PNG. Choose dashboard:true, an explicit x,y,z,yaw,pitch pose in degrees, or min,max,view with optional distance from box center. No player movement. Positive pitch looks down. Close any menu first.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "dashboard": {
+          "type": "boolean"
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "top",
+            "bottom",
+            "front",
+            "back",
+            "left",
+            "right"
+          ]
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 96
+        },
+        "x": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        },
+        "z": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        },
+        "y": {
+          "type": "number",
+          "minimum": -5,
+          "maximum": 135
+        },
+        "yaw": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
+      }
+    }
+  },
+  {
+    "name": "diagram",
+    "description": "Render a scan as an orthographic layer, transparent cutaway or exploded isometric view. Numbers/colors show own signal. Optional layer is an absolute Y (top/bottom), Z (front/back) or X (left/right). Highlight positions, save a named baseline or compare it with the same bounds.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "top",
+            "bottom",
+            "front",
+            "back",
+            "left",
+            "right",
+            "exploded"
+          ]
+        },
+        "layer": {
+          "type": "integer"
+        },
+        "depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 96,
+          "description": "Layer count away from the eye, starting at layer."
+        },
+        "transparent": {
+          "type": "boolean"
+        },
+        "signals": {
+          "type": "boolean"
+        },
+        "highlight": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "maxItems": 12
+        },
+        "save_as": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,40}$"
+        },
+        "compare_to": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,40}$"
+        }
+      }
+    }
+  },
+  {
+    "name": "capture_view",
+    "description": "Return a Minecraft PNG. Supply position [x,y,z] and target (continuous XYZ), block (integer center), or yaw and pitch. Supply only min/max to frame a structure. Optional view, fov (vertical degrees), time (day, sunset, night, world). Empty takes the current camera.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -80,
+            "maximum": 135
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "x": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        },
+        "y": {
+          "type": "number",
+          "minimum": -5,
+          "maximum": 135
+        },
+        "z": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        },
+        "yaw": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "target": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -80,
+            "maximum": 135
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "block": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "fov": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 110
+        },
+        "time": {
+          "type": "string",
+          "enum": [
+            "world",
+            "day",
+            "sunset",
+            "night"
+          ]
+        },
+        "hide_player": {
+          "type": "boolean"
+        },
+        "settle_ms": {
+          "type": "integer",
+          "minimum": 350,
+          "maximum": 4000
+        },
+        "angle": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "elevation": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 180
+        },
+        "margin": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "front",
+            "back",
+            "left",
+            "right",
+            "top",
+            "bottom",
+            "birdseye",
+            "front_left",
+            "front_right",
+            "rear_left",
+            "rear_right"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "capture_orbit",
+    "description": "Return evenly spaced real views around an inclusive box. Angle 0 is south, 90 east. Default four exposures at 20 degrees elevation.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "fov": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 110
+        },
+        "time": {
+          "type": "string",
+          "enum": [
+            "world",
+            "day",
+            "sunset",
+            "night"
+          ]
+        },
+        "hide_player": {
+          "type": "boolean"
+        },
+        "settle_ms": {
+          "type": "integer",
+          "minimum": 350,
+          "maximum": 4000
+        },
+        "angle": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "elevation": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 180
+        },
+        "margin": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 8
+        },
+        "sweep": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 360
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "capture_architectural_views",
+    "description": "Automatically frame the chosen architectural views, including obliques and birdseye. Default four exterior corners and one elevated shot.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "fov": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 110
+        },
+        "time": {
+          "type": "string",
+          "enum": [
+            "world",
+            "day",
+            "sunset",
+            "night"
+          ]
+        },
+        "hide_player": {
+          "type": "boolean"
+        },
+        "settle_ms": {
+          "type": "integer",
+          "minimum": 350,
+          "maximum": 4000
+        },
+        "margin": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "front",
+              "back",
+              "left",
+              "right",
+              "top",
+              "bottom",
+              "birdseye",
+              "front_left",
+              "front_right",
+              "rear_left",
+              "rear_right"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "capture_closeup",
+    "description": "Frame a specific block center with a detail lens. Optional camera position or angle, elevation and distance. Check occlusion by moving the viewpoint.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "block": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -80,
+            "maximum": 135
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "x": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        },
+        "y": {
+          "type": "number",
+          "minimum": -5,
+          "maximum": 135
+        },
+        "z": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        },
+        "fov": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 110
+        },
+        "time": {
+          "type": "string",
+          "enum": [
+            "world",
+            "day",
+            "sunset",
+            "night"
+          ]
+        },
+        "hide_player": {
+          "type": "boolean"
+        },
+        "settle_ms": {
+          "type": "integer",
+          "minimum": 350,
+          "maximum": 4000
+        },
+        "angle": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "elevation": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 180
+        },
+        "margin": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "front",
+            "back",
+            "left",
+            "right",
+            "top",
+            "bottom",
+            "birdseye",
+            "front_left",
+            "front_right",
+            "rear_left",
+            "rear_right"
+          ]
+        }
+      },
+      "required": [
+        "block"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "inspect_interior",
+    "description": "Capture a sequence of first-person room views. Set eye position or room min/max (min Y is the walkable floor surface). Default four horizontal directions.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -80,
+            "maximum": 135
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "x": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        },
+        "y": {
+          "type": "number",
+          "minimum": -5,
+          "maximum": 135
+        },
+        "z": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        },
+        "yaw": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "fov": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 110
+        },
+        "time": {
+          "type": "string",
+          "enum": [
+            "world",
+            "day",
+            "sunset",
+            "night"
+          ]
+        },
+        "hide_player": {
+          "type": "boolean"
+        },
+        "settle_ms": {
+          "type": "integer",
+          "minimum": 350,
+          "maximum": 4000
+        },
+        "eye_height": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 3
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "capture_walkthrough",
+    "description": "Capture ordered first-person camera stops. Each specifies position and optional target, block, or yaw/pitch. Missing rotations face the next point. Set eye_height=1.62 for foot coordinates.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "fov": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 110
+        },
+        "time": {
+          "type": "string",
+          "enum": [
+            "world",
+            "day",
+            "sunset",
+            "night"
+          ]
+        },
+        "hide_player": {
+          "type": "boolean"
+        },
+        "settle_ms": {
+          "type": "integer",
+          "minimum": 350,
+          "maximum": 4000
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "position": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -80,
+                  "maximum": 135
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "yaw": {
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "pitch": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "target": {
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": -80,
+                  "maximum": 135
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "block": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -48,
+                  "maximum": 79
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "fov": {
+                "type": "number",
+                "minimum": 20,
+                "maximum": 110
+              },
+              "time": {
+                "type": "string",
+                "enum": [
+                  "world",
+                  "day",
+                  "sunset",
+                  "night"
+                ]
+              },
+              "hide_player": {
+                "type": "boolean"
+              },
+              "settle_ms": {
+                "type": "integer",
+                "minimum": 350,
+                "maximum": 4000
+              }
+            },
+            "required": [
+              "position"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 2,
+          "maxItems": 8
+        },
+        "eye_height": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        }
+      },
+      "required": [
+        "points"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "capture_panorama",
+    "description": "Capture four overlapping Minecraft views and reproject them into a 360-degree cylindrical panorama. Include individual frames with faces=true. Keep the world frozen for best seams.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -80,
+            "maximum": 135
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "x": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        },
+        "y": {
+          "type": "number",
+          "minimum": -5,
+          "maximum": 135
+        },
+        "z": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        },
+        "yaw": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "time": {
+          "type": "string",
+          "enum": [
+            "world",
+            "day",
+            "sunset",
+            "night"
+          ]
+        },
+        "hide_player": {
+          "type": "boolean"
+        },
+        "settle_ms": {
+          "type": "integer",
+          "minimum": 350,
+          "maximum": 4000
+        },
+        "faces": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "capture_before_after",
+    "description": "phase before saves a uniquely named real screenshot using capture_view arguments. phase after reuses its exact camera settings and returns both images for visual comparison.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -80,
+            "maximum": 135
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "x": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        },
+        "y": {
+          "type": "number",
+          "minimum": -5,
+          "maximum": 135
+        },
+        "z": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        },
+        "yaw": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "target": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -80,
+            "maximum": 135
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "block": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "fov": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 110
+        },
+        "time": {
+          "type": "string",
+          "enum": [
+            "world",
+            "day",
+            "sunset",
+            "night"
+          ]
+        },
+        "hide_player": {
+          "type": "boolean"
+        },
+        "settle_ms": {
+          "type": "integer",
+          "minimum": 350,
+          "maximum": 4000
+        },
+        "angle": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "elevation": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 180
+        },
+        "margin": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "front",
+            "back",
+            "left",
+            "right",
+            "top",
+            "bottom",
+            "birdseye",
+            "front_left",
+            "front_right",
+            "rear_left",
+            "rear_right"
+          ]
+        },
+        "phase": {
+          "type": "string",
+          "enum": [
+            "before",
+            "after"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,40}$"
+        }
+      },
+      "required": [
+        "phase",
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "set_camera_position",
+    "description": "Move the live inspection camera without teleporting the player. Supply position or individual x, y, z. Release with release_camera.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -80,
+            "maximum": 135
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "x": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        },
+        "y": {
+          "type": "number",
+          "minimum": -5,
+          "maximum": 135
+        },
+        "z": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "set_camera_rotation",
+    "description": "Set live view direction, in Minecraft degrees. Positive pitch looks down.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "yaw": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
+      },
+      "required": [
+        "yaw",
+        "pitch"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "set_camera_fov",
+    "description": "Set the live vertical field of view without editing game options.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "fov": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 110
+        }
+      },
+      "required": [
+        "fov"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "focus_camera",
+    "description": "Aim a live camera at a block, continuous target or structure bounds. For a single target, omit position and framing controls to aim from the current eye.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -80,
+            "maximum": 135
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "x": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        },
+        "y": {
+          "type": "number",
+          "minimum": -5,
+          "maximum": 135
+        },
+        "z": {
+          "type": "number",
+          "minimum": -80,
+          "maximum": 80
+        },
+        "yaw": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "pitch": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "target": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -80,
+            "maximum": 135
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "block": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "fov": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 110
+        },
+        "time": {
+          "type": "string",
+          "enum": [
+            "world",
+            "day",
+            "sunset",
+            "night"
+          ]
+        },
+        "hide_player": {
+          "type": "boolean"
+        },
+        "settle_ms": {
+          "type": "integer",
+          "minimum": 350,
+          "maximum": 4000
+        },
+        "angle": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "elevation": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 180
+        },
+        "margin": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "view": {
+          "type": "string",
+          "enum": [
+            "front",
+            "back",
+            "left",
+            "right",
+            "top",
+            "bottom",
+            "birdseye",
+            "front_left",
+            "front_right",
+            "rear_left",
+            "rear_right"
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "cinematic_camera",
+    "description": "Start a smooth live orbit while the builder works. Supply min/max and optional speed in degrees per real second. Use enabled=false or release_camera to stop.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "fov": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 110
+        },
+        "time": {
+          "type": "string",
+          "enum": [
+            "world",
+            "day",
+            "sunset",
+            "night"
+          ]
+        },
+        "hide_player": {
+          "type": "boolean"
+        },
+        "settle_ms": {
+          "type": "integer",
+          "minimum": 350,
+          "maximum": 4000
+        },
+        "angle": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "elevation": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "distance": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 180
+        },
+        "margin": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "speed": {
+          "type": "number",
+          "minimum": -45,
+          "maximum": 45
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "release_camera",
+    "description": "Release live camera, FOV, HUD and lighting overrides. Opening the dashboard also releases them.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "site_survey",
+    "description": "Inspect live terrain height, material mix, occupancy, facade setbacks and possible isolated blocks. Use inclusive bounds up to 32768 cells.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "architecture_plan",
+    "description": "Record an objective and live site survey before building. Select a style, custom palette, review weights and mode. Add decisions for layout, roof, accessibility, landscape and lighting.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "style": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 90
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "fast",
+            "quality",
+            "master",
+            "live"
+          ]
+        },
+        "palette": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 75
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "decisions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1200
+          },
+          "maxProperties": 24
+        },
+        "weights": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "silhouette": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "proportions": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "depth": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "palette": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "detail": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "interior": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "landscape": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "lighting": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "originality": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "function": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            },
+            "placement": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5
+            }
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9 _.-]{1,120}\\.(?:png|jpe?g|webp)$"
+          },
+          "minItems": 0,
+          "maxItems": 6
+        }
+      },
+      "required": [
+        "objective",
+        "style",
+        "min",
+        "max"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "architecture_check",
+    "description": "Measure a plan's current geometry and checklist, compare expected state subsets, probe real lighting and optionally check a conservative walk between feet positions.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "plan_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "start": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "end": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "probes": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -48,
+              "maximum": 79
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pos": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": -48,
+                  "maximum": 79
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "state": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "pos",
+              "state"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 8192
+        }
+      },
+      "required": [
+        "plan_id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "light_samples",
+    "description": "Return block and sky light from the loaded level, without changing time. Use foot or head spaces.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "positions": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -48,
+              "maximum": 79
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "minItems": 1,
+          "maxItems": 512
+        }
+      },
+      "required": [
+        "positions"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "reference_study",
+    "description": "Return local reference images to vision, extract color and edge distribution, suggest materials. Optional comparison to a captured view. Put references in data/references.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9 _.-]{1,120}\\.(?:png|jpe?g|webp)$"
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "compare": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9 _.-]{1,120}\\.(?:png|jpe?g|webp)$"
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "architecture_review",
+    "description": "After looking at the real renders, record strengths, flaws and corrections. Attach image basenames, measurements and optional checkpoint. No inferred aesthetic pass.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "plan_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "stage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9 _.-]{1,120}\\.(?:png|jpe?g|webp)$"
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "observations": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "corrections": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "findings": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1200
+          },
+          "maxProperties": 24
+        },
+        "checkpoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "preferred": {
+          "type": "boolean"
+        },
+        "related_test": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        }
+      },
+      "required": [
+        "plan_id",
+        "stage",
+        "images",
+        "observations"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "catalog_detail",
+    "description": "Save a technique, preference, failure, correction or finished build. With bounds, also saves a reusable state blueprint for reuse_design.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -48,
+            "maximum": 79
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "plan_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "building",
+            "roof",
+            "window",
+            "furniture",
+            "staircase",
+            "landscape",
+            "preference",
+            "palette",
+            "detail",
+            "style",
+            "failure",
+            "correction"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9 _.-]{1,120}\\.(?:png|jpe?g|webp)$"
+          },
+          "minItems": 0,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "category",
+        "title",
+        "notes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "architecture_memory",
+    "description": "Search plans, reviews, preferences and reusable details. Give id to retrieve full record with optional original images.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "plan_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "images": {
+          "type": "boolean"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "builder_guide",
+    "description": "List procedural shapes, required parameters, palettes, modes and examples. Offline.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "construct",
+    "description": "Construct a bounded recipe in the lab. Choose a style plan before major work. Call builder_guide for shapes. preview=true reads without edits. overwrite=false protects occupied cells. Uses tiled recovery snapshots and leaves simulation frozen. Live mode returns a job id for build_status. Quality and master modes require visual review after construction.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "integer",
+            "minimum": -192,
+            "maximum": 192
+          }
+        },
+        "max": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "integer",
+            "minimum": -192,
+            "maximum": 192
+          }
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2048,
+          "items": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "type": "string",
+                "enum": [
+                  "block",
+                  "blocks",
+                  "box",
+                  "fill",
+                  "replace",
+                  "hollow",
+                  "line",
+                  "bezier",
+                  "circle",
+                  "ellipse",
+                  "sphere",
+                  "dome",
+                  "cylinder",
+                  "cone",
+                  "arch",
+                  "vault",
+                  "roof",
+                  "spiral",
+                  "organic",
+                  "polygon",
+                  "terrain",
+                  "smooth",
+                  "tree",
+                  "vegetation",
+                  "path",
+                  "river",
+                  "waterfall",
+                  "cliff",
+                  "copy",
+                  "scale",
+                  "component"
+                ]
+              },
+              "min": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "minimum": -192,
+                  "maximum": 192
+                }
+              },
+              "max": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "minimum": -192,
+                  "maximum": 192
+                }
+              },
+              "pos": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "minimum": -192,
+                  "maximum": 192
+                }
+              },
+              "state": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "match": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 96
+              },
+              "points": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 128,
+                "items": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "integer",
+                    "minimum": -192,
+                    "maximum": 192
+                  }
+                }
+              },
+              "blocks": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 8192,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "pos": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "items": {
+                        "type": "integer",
+                        "minimum": -192,
+                        "maximum": 192
+                      }
+                    },
+                    "state": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 512
+                    }
+                  },
+                  "required": [
+                    "pos",
+                    "state"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "palette": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 64,
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 512
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 512
+                        },
+                        "weight": {
+                          "type": "number",
+                          "minimum": 0.001,
+                          "maximum": 10000
+                        }
+                      },
+                      "required": [
+                        "state"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "texture": {
+                "type": "string",
+                "enum": [
+                  "weighted",
+                  "noise",
+                  "gradient",
+                  "pattern"
+                ]
+              },
+              "period": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 96
+              },
+              "gradientAxis": {
+                "type": "string",
+                "enum": [
+                  "x",
+                  "y",
+                  "z"
+                ]
+              },
+              "dither": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "axis": {
+                "type": "string",
+                "enum": [
+                  "x",
+                  "y",
+                  "z"
+                ]
+              },
+              "seed": {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647
+              },
+              "hollow": {
+                "type": "boolean"
+              },
+              "thickness": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 32
+              },
+              "curve": {
+                "type": "boolean"
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 32
+              },
+              "depth": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 32
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 64
+              },
+              "profile": {
+                "type": "string",
+                "enum": [
+                  "round",
+                  "gable"
+                ]
+              },
+              "core": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "leaves": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "under": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "reverse": {
+                "type": "boolean"
+              },
+              "density": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "passes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              },
+              "dest": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "minimum": -192,
+                  "maximum": 192
+                }
+              },
+              "rotation": {
+                "type": "integer",
+                "enum": [
+                  0,
+                  90,
+                  180,
+                  270
+                ]
+              },
+              "mirror": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "x",
+                  "z"
+                ]
+              },
+              "includeAir": {
+                "type": "boolean"
+              },
+              "detail": {
+                "type": "boolean"
+              },
+              "scale": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 8
+              },
+              "repeat": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 128
+                  },
+                  "offset": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "integer",
+                      "minimum": -192,
+                      "maximum": 192
+                    }
+                  }
+                },
+                "required": [
+                  "count",
+                  "offset"
+                ],
+                "additionalProperties": false
+              },
+              "symmetry": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "x",
+                  "z",
+                  "both"
+                ]
+              }
+            },
+            "required": [
+              "shape"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "components": {
+          "type": "object",
+          "maxProperties": 128,
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8192,
+            "items": {
+              "type": "object",
+              "properties": {
+                "pos": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "integer",
+                    "minimum": -192,
+                    "maximum": 192
+                  }
+                },
+                "state": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                }
+              },
+              "required": [
+                "pos",
+                "state"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "fast",
+            "quality",
+            "master",
+            "live"
+          ]
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647
+        },
+        "overwrite": {
+          "type": "boolean"
+        },
+        "preview": {
+          "type": "boolean"
+        },
+        "speed": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "background": {
+          "type": "boolean"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200000
+        },
+        "batchSize": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "timeoutSeconds": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 7200
+        },
+        "settleTicks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "strict": {
+          "type": "boolean"
+        },
+        "plan_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "min",
+        "max",
+        "operations"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "build_status",
+    "description": "Read one construction job by id or list recent jobs, progress and inspection guidance.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "build_control",
+    "description": "Pause, resume, cancel with rollback, or adjust live speed in blocks per second. Requests take effect at the next safe batch boundary. Confirm via build_status.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "pause",
+            "resume",
+            "cancel",
+            "speed"
+          ]
+        },
+        "speed": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        }
+      },
+      "required": [
+        "id",
+        "action"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "build_history",
+    "description": "Undo or redo a complete job after checking for later edits, retrieve its recipe, or recover a stopped job. confirm=true required to recover or permanently forget job snapshots.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "undo",
+            "redo",
+            "recover",
+            "recipe",
+            "forget"
+          ]
+        },
+        "confirm": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "action"
+      ],
+      "additionalProperties": false
+    }
+  }
+]

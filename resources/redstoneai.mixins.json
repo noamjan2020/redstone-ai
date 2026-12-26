@@ -1,0 +1,7 @@
+{
+ "required": true,
+ "package": "redstoneai.mixin",
+ "minVersion": "0.8",
+ "client": ["WorldEvents","TraceChunk","TraceNeighbor","TraceServer","LocalServices"],
+ "injectors": {"defaultRequire": 1}
+}

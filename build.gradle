@@ -1,0 +1,39 @@
+plugins { id 'java' }
+
+version = '0.3.0-beta.1'
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+sourceSets.main.java.srcDirs = ['src']
+sourceSets.main.resources.srcDirs = ['resources']
+
+def python = providers.environmentVariable('PYTHON').getOrElse('python')
+tasks.register('compileDependencies', Exec) {
+    commandLine python, '-B', 'tools/compile_deps.py'
+}
+
+def compilerJars = new groovy.json.JsonSlurper().parse(file('tools/compile.json'))
+    .collect { pin -> pin[0].tokenize('/').last() }
+    .findAll { !it.startsWith('fabric-api-') }
+compilerJars.addAll([
+    'fabric-api-base-2.2.0+d014d2f6ed.jar',
+    'fabric-key-mapping-api-v1-2.1.5+d014d2f6ed.jar',
+    'fabric-lifecycle-events-v1-4.1.16+d014d2f6ed.jar'
+])
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn 'compileDependencies'
+    options.encoding = 'UTF-8'
+    options.release = 25
+    options.compilerArgs.add('-proc:none')
+    classpath = files(compilerJars.collect { name -> ".gradle/redstone-compile/$name" })
+}
+
+tasks.named('jar', Jar) {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    from('LICENSE')
+}
+
+tasks.register('bridgeTests', Exec) {
+    commandLine python, '-B', '-m', 'unittest', 'discover', '-s', 'tests'
+}
+tasks.named('check') { dependsOn 'bridgeTests' }

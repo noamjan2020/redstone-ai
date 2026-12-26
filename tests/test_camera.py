@@ -19,7 +19,8 @@ class CameraTest(unittest.TestCase):
     def setUp(self):
         folder=tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.root=Path(folder.name)
+        # Windows runners may return a short TEMP alias. Match the resolved image directory.
+        self.root=Path(folder.name).resolve()
         self.images=self.root/"images"
         self.images.mkdir()
         self.state={"width":320,"height":180,"x":0,"y":28,"z":12,"yaw":180,"pitch":0,
